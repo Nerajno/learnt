@@ -1,0 +1,42 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { projects as allProjects } from '../data/projects';
+import type { Project } from '../data/projects';
+
+const query = Astro.url.searchParams.get('q') || '';
+const tag = Astro.url.searchParams.get('tag') || '';
+
+function matches(p: Project) {
+  const q = (query || '').toLowerCase();
+  const t = (tag || '').toLowerCase();
+  if (!q && !t) return true;
+  const inName = p.name.toLowerCase().includes(q);
+  const inTags = p.tags.join(' ').toLowerCase().includes(q) || p.tags.join(' ').toLowerCase().includes(t);
+  return inName || inTags;
+}
+
+const projects = allProjects.filter(matches);
+---
+<Layout title="Learnt Projects">
+  <main class="container mx-auto p-6">
+    <h1 class="text-3xl font-bold">Learnt - Educational Graveyard</h1>
+    <p class="mt-2 text-gray-700">A chronicle of experimental learning projects — what I built, how I learned, realtive notes and when I decided to sunset something.</p>
+
+    <!-- Simple search form that reloads with a query param -->
+    <form action="/learnt" method="get" class="mt-6">
+      <div class="flex gap-2">
+        <input name="q" value={query} placeholder="Search by name or tech (React, Node, Tailwind...)" class="flex-1 px-4 py-2 rounded border" />
+        <button class="px-4 py-2 rounded bg-blue-600 text-white">Search</button>
+      </div>
+    </form>
+
+    <section class="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {projects.map(p => (
+        <ProjectCard project={p} />
+      ))}
+    </section>
+
+    {projects.length === 0 ? <p class="mt-6 text-gray-600">No projects found for "{query}"</p> : null}
+  </main>
+</Layout>

@@ -1,22 +1,68 @@
-<!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
-</html>
+---
+const { title = "Learnt" } = Astro.props;
+---
 
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{title}</title>
+  </head>
+  <body
+    class="bg-white text-neutral-800 dark:bg-neutral-900 dark:text-neutral-100 font-sans"
+  >
+    <header
+      class="border-b border-neutral-200 dark:border-dark p-4 nav-container"
+    >
+      <div
+        class="container mx-auto flex items-center justify-between nav-content"
+      >
+        <a href="/" class="font-bold nav-logo">Learnt</a>
+        <nav class="nav-links flex items-center gap-4">
+          <a href="/learnt" class="px-3 nav-link">Link 1</a>
+          <a href="/learnt" class="px-3 nav-link">Link 2</a>
+          <a href="/learnt" class="px-3 nav-link">Link 3</a>
+          <button
+            id="dark-toggle"
+            aria-label="Toggle dark mode"
+            class="ml-4 px-3 py-1 rounded btn-ghost"
+          >
+            <span id="dark-icon">🌙</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+    <slot />
+    <footer
+      class="border-t border-neutral-200 dark:border-dark p-4 mt-10 text-sm text-neutral-600 dark:text-neutral-300 footer-container"
+    >
+      Update this footer to match portfolio.
+    </footer>
+    <script>
+      // Simple dark mode toggle
+      const toggle = document.getElementById("dark-toggle");
+      const icon = document.getElementById("dark-icon");
+      const html = document.documentElement;
+      function setDarkMode(on) {
+        if (on) {
+          html.classList.add("dark");
+          icon.textContent = "☀️";
+          localStorage.setItem("theme", "dark");
+        } else {
+          html.classList.remove("dark");
+          icon.textContent = "🌙";
+          localStorage.setItem("theme", "light");
+        }
+      }
+      // Initial
+      setDarkMode(
+        localStorage.getItem("theme") === "dark" ||
+          (window.matchMedia("(prefers-color-scheme: dark)").matches &&
+            !localStorage.getItem("theme"))
+      );
+      toggle.addEventListener("click", () => {
+        setDarkMode(!html.classList.contains("dark"));
+      });
+    </script>
+  </body>
+</html>
